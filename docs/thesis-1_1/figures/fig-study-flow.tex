@@ -1,0 +1,111 @@
+% Compile with xelatex: the icon font is Material Symbols Outlined.
+% Icons: Material Symbols, Apache License 2.0.
+\documentclass[border=2pt]{standalone}
+\usepackage{fontspec}
+\setsansfont{texgyreheros}[
+  Extension=.otf,
+  UprightFont=*-regular,
+  BoldFont=*-bold,
+  ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic,
+]
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{line}{HTML}{CBD5E1}
+\definecolor{panel}{HTML}{FBFDFF}
+\definecolor{grey}{HTML}{94A3B8}
+\definecolor{data}{HTML}{1D4ED8}
+\definecolor{exp}{HTML}{B45309}
+\definecolor{anal}{HTML}{6D28D9}
+
+\newfontfamily\icons{Material Symbols Outlined}
+\newcommand{\stageicon}[2]{\textcolor{#1}{\icons\fontsize{15}{15}\selectfont #2}}
+\newcommand{\smallicon}[2]{\textcolor{#1}{\icons\fontsize{10}{10}\selectfont #2}}
+
+\newcommand{\cardtitle}[1]{{\fontsize{7.4}{8.8}\selectfont\bfseries\color{ink}#1}}
+\newcommand{\cardsub}[1]{{\fontsize{6.0}{7.2}\selectfont\color{muted}#1}}
+\newcommand{\panellabel}[1]{{\fontsize{6.4}{7.6}\selectfont\bfseries\color{grey}#1}}
+\newcommand{\plabel}[1]{{\fontsize{5.6}{6.6}\selectfont\color{muted}#1}}
+
+% card: x, y, colour, icon, title, line 1, line 2
+\newcommand{\card}[7]{%
+  \draw[rounded corners=2.2mm, line, fill=white] (#1,#2) rectangle (#1+4.6,#2+2.4);
+  \fill[#3!10] (#1+2.3,#2+1.78) circle (0.33);
+  \node at (#1+2.3,#2+1.78) {\stageicon{#3}{#4}};
+  \node[anchor=center] at (#1+2.3,#2+1.15) {\cardtitle{#5}};
+  \node[anchor=center, align=center, text width=4.0cm] at (#1+2.3,#2+0.75) {\cardsub{#6}};
+  \node[anchor=center, align=center, text width=4.0cm] at (#1+2.3,#2+0.50) {\cardsub{#7}};
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line width=0.4pt]
+
+% ---------- stage headers ----------
+\fill[data] (0.45,9.62) circle (0.055);
+\node[anchor=south west, inner sep=0] at (0.58,9.55) {\panellabel{DATA PREPARATION}};
+\fill[exp] (5.75,9.62) circle (0.055);
+\node[anchor=south west, inner sep=0] at (5.88,9.55) {\panellabel{EXPERIMENTATION}};
+\fill[anal] (11.05,9.62) circle (0.055);
+\node[anchor=south west, inner sep=0] at (11.18,9.55) {\panellabel{ANALYSIS}};
+
+% ---------- data preparation ----------
+\card{0.25}{7.0}{data}{\char"F20E}{Puzzle archive}{Public per-puzzle}{human results}
+\card{0.25}{4.3}{data}{\char"E265}{Human baseline}{Seven bins and a mean}{per puzzle}
+\card{0.25}{1.6}{data}{\char"E0EE}{Puzzle list}{100 puzzles, fixed}{before the run}
+
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (2.55,7.0) -- (2.55,6.72);
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (2.55,4.3) -- (2.55,4.02);
+
+% ---------- experimentation ----------
+\card{5.55}{7.0}{exp}{\char"F233}{Multi-Agent Playtester}{Game Master and three}{persona advisors}
+
+% three conditions, grouped in one card
+\draw[rounded corners=2.2mm, line, fill=white] (5.55,3.5) rectangle (10.15,6.7);
+\node[anchor=center] at (7.85,6.38) {\cardtitle{Three conditions}};
+\draw[line, line width=0.35pt] (5.75,5.40) -- (9.95,5.40);
+\draw[line, line width=0.35pt] (5.75,4.60) -- (9.95,4.60);
+\node at (5.95,5.78) {\smallicon{exp}{\char"E0BF}};
+\node[anchor=west] at (6.25,5.90) {\cardtitle{C1 persona debate}};
+\node[anchor=west] at (6.25,5.64) {\cardsub{1,000 games}};
+\node at (5.95,4.98) {\smallicon{exp}{\char"F06C}};
+\node[anchor=west] at (6.25,5.10) {\cardtitle{C2 single agent}};
+\node[anchor=west] at (6.25,4.84) {\cardsub{1,000 games}};
+\node at (5.95,4.18) {\smallicon{exp}{\char"EBCB}};
+\node[anchor=west] at (6.25,4.30) {\cardtitle{C3 neutral debate}};
+\node[anchor=west] at (6.25,4.04) {\cardsub{1,000 games}};
+
+\card{5.55}{0.8}{exp}{\char"EF3E}{All runs}{3,000 games}{one fixed configuration}
+
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (7.85,7.0) -- (7.85,6.72);
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (7.85,3.5) -- (7.85,3.22);
+
+% ---------- analysis ----------
+\card{10.85}{7.0}{anal}{\char"E4FC}{Analysis}{Consistency, agreement,}{persona and contrasts}
+\card{10.85}{4.3}{anal}{\char"E6B1}{Reporting}{Values and p-values,}{no resampling}
+\card{10.85}{1.6}{anal}{\char"EF63}{Cost}{Tokens, calls and time}{per game}
+
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (13.15,7.0) -- (13.15,6.72);
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (13.15,4.3) -- (13.15,4.02);
+
+% ---------- stage links ----------
+% puzzles: puzzle list into the playtester
+\draw[line, draw=muted] (4.85,2.80) -- (5.10,2.80) -- (5.10,8.20);
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (5.10,8.20) -- (5.53,8.20);
+\node[anchor=south, inner sep=0.4pt, fill=white] at (5.02,2.84) {\plabel{puzzles}};
+
+% records: all runs into the analysis
+\draw[line, draw=muted] (10.15,2.00) -- (10.50,2.00) -- (10.50,8.20);
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted] (10.50,8.20) -- (10.83,8.20);
+\node[anchor=west, inner sep=0.4pt, fill=white] at (10.54,5.20) {\plabel{records}};
+
+% human mean: human baseline into the analysis
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, draw=muted, dashed]
+  (4.85,5.50) -- (5.30,5.50) -- (5.30,9.95) -- (13.15,9.95) -- (13.15,9.42);
+\node[anchor=south, inner sep=0.4pt, fill=white] at (9.20,9.98) {\plabel{human mean per puzzle}};
+
+\end{tikzpicture}
+\end{document}

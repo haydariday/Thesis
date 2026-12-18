@@ -1,0 +1,275 @@
+%% Chapter 1 of the thesis. Generated from chapter-1.src.md.
+%% Build: pdflatex chapter-1.tex, biber chapter-1, pdflatex chapter-1.tex (twice).
+\documentclass[12pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{csquotes}
+\usepackage{microtype}
+\usepackage[style=ieee,backend=biber]{biblatex}
+\addbibresource{../references.bib}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\large\bfseries\centering}{CHAPTER \thechapter}{0.3em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5em}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\chapter{Introduction}\label{introduction}
+
+\section{Background}\label{background}
+
+Determining whether a game provides an appropriate challenge for its
+target audience is a recurring concern during development
+\autocite{weber2020}. A game that is too hard frustrates players while
+one that is too easy causes boredom, both of which can lead players to
+drop the game \autocite{weber2020,karavidas2022}. Because difficulty
+serves as an indicator of player engagement and experience
+\autocite{romero2023,alvarado2021}, designers evaluate it through
+playtesting. However, manual playtesting is resource-intensive across
+repeated sessions and design changes
+\autocite{weber2020,prasetya2026,zhao2025}, which can make it
+prohibitive for indie game developers with limited budgets.
+Consequently, these developers need a more cost-effective method for
+gathering difficulty data that remains representative of human players.
+
+Research on automated playtesting has explored two primary categories of
+methods. Hand-crafted approaches, including programmed test agents
+\autocite{prasetya2026} and mathematical difficulty models
+\autocite{francillette2025}, demand substantial engineering effort
+tailored to each game or genre. Learning-based methods such as deep
+reinforcement learning require substantial training resources while also
+tending to play in ways that humans would not \autocite{delfosse2025}.
+Large language models (LLMs) provide an alternative, as LLM agents can
+play games ranging from chess \autocite{feng2023} to Pokémon battles
+\autocite{hu2024} and Minecraft \autocite{wang2023} using natural
+language instructions and game state feedback. Xiao and Yang
+\autocite{xiao2025} demonstrate that the difficulty patterns LLM agents
+encounter in games correspond to those of human players, even though the
+agents perform worse.
+
+However, existing LLM-based playtesting systems designed to estimate
+difficulty rely on a single agent operating under one playstyle. Human
+players are more diverse, exhibiting distinct behavioral playstyles in
+how they approach games \autocite{drachen2009}. Moreover, single LLMs
+replicate human strategic behavior less closely than multi-agent systems
+do \autocite{sreedhar2025}. It therefore remains uncertain whether an
+LLM-based framework can generate difficulty data that is both reliable
+and aligned with human players when multiple playstyles are
+incorporated.
+
+To address this gap, this study develops a persona-based multi-agent LLM
+debate framework that serves as an automated playtesting system
+\autocite{holmgard2019,liang2024}. The framework interacts with a game
+through the same actions available to a human player while logging the
+outcome of each playthrough. Game difficulty here refers to objective
+difficulty, which is derived from play outcomes rather than the
+subjective difficulty perceived by individual players
+\autocite{constant2017}. Within this framework, multiple LLM agents
+assigned distinct playstyle personas debate each in-game decision until
+they reach consensus on the next action. In other words, the agents
+reach consensus on what to play rather than on how hard the game is. The
+difficulty data comes from the outcome of each playthrough, such as the
+number of guesses used. These outcomes are then evaluated against human
+performance baselines, which represent the average results of real
+players on the same puzzles.
+
+This study selects Wordle as the case study for three reasons. Wordle is
+a single-player word puzzle in which players guess a hidden five-letter
+word within six attempts using color-coded feedback. First, its puzzles
+are short and give deterministic feedback after each guess
+\autocite{bertsimas2025}. Second, Xiao and Yang \autocite{xiao2025}
+examined Wordle, allowing the present findings to be compared with prior
+single-agent work. Third, Wordle has public per-puzzle human
+results\footnote{Engaging Data, ``Wordle Guess Distribution,''
+  \url{https://engaging-data.com/wordle-guess-distribution/}.} that
+express the difficulty of each puzzle as the average number of guesses
+human players needed. Each historical puzzle is played several times,
+after which the study evaluates outcome variability across repeated runs
+of the same puzzle. The study also measures how closely the average
+guess counts align with human averages, both as continuous scores and as
+ordered difficulty categories (such as easy, medium and hard). In
+addition, the study documents how the playstyle personas behave during
+the debate, since a persona-based framework is only meaningful when its
+personas genuinely influence the selected guesses.
+
+\section{Problem Statement}\label{problem-statement}
+
+The background indicates that game designers still lack a
+multi-playstyle automated playtesting framework whose outcomes can serve
+as credible evidence of human game difficulty. Existing LLM-based
+difficulty estimators rely on a single agent with one playstyle
+\autocite{xiao2025}. However, the difficulty that matters to a designer
+is the one experienced across a diverse player population. For a
+persona-based framework to bridge this gap, two criteria must be
+satisfied before its outcomes can be treated as difficulty data. First,
+the outcomes must remain consistent across runs, since LLM outputs vary
+between calls and the same puzzle can conclude differently on separate
+runs. Xiao and Yang \autocite{xiao2025} evaluate each Wordle puzzle 20
+times yet report the averaged outcome without run-to-run variance,
+leaving this consistency unexamined.
+
+The second criterion is alignment with human difficulty. A consistent
+framework that finds every puzzle equally easy offers limited utility,
+so its outcomes must track the difficulty that human players experience
+\autocite{xiao2025}. Moreover, the framework is only persona-based in
+practice if its agents maintain their assigned playstyles throughout the
+debate. Debating LLM agents may conform to their peers rather than
+adhering to their assigned personas \autocite{baltaji2024}, which would
+effectively reduce the outcomes to a single playstyle. This research
+therefore investigates whether the proposed framework satisfies both
+criteria in Wordle while characterizing how its personas behave.
+
+\section{Research Questions}\label{research-questions}
+
+This study investigates two research questions that distinguish
+reliability from validity. The first question addresses the consistency
+of the framework across repeated runs, while the second examines the
+validity of its difficulty estimates against human performance data. The
+two questions are therefore answered separately, since a framework can
+be consistent and still disagree with human players. Their separation
+also structures the analysis, which reports reliability and agreement in
+turn.
+
+\textbf{RQ1:} ``What is the consistency of the Wordle playtest outcomes
+produced by the persona-based multi-agent debate framework across
+repeated runs on the same puzzles?'' Consistency here denotes that the
+same puzzle tends to yield a similar score when played repeatedly by the
+framework. Because LLM outputs fluctuate between calls, this stability
+cannot be inferred from a single run. The question quantifies how much
+of the variation in a puzzle's outcomes stems from the puzzle itself
+rather than from run-to-run noise.
+
+\textbf{RQ2:} ``What is the agreement between the Wordle difficulty
+estimates derived from the framework's outcomes and human difficulty,
+measured by average guess scores and difficulty categories?'' Agreement
+is evaluated on the puzzle mean, which is compared against the
+corresponding human mean for the same puzzle. A framework that orders
+puzzles accurately while shifting every score by a constant still
+supplies useful difficulty data for certain applications. This question
+therefore assesses both the rank order and the absolute level of the
+estimates.
+
+Addressing both questions determines whether the framework can be relied
+upon as a source of difficulty data for Wordle, representing an initial
+step toward the broader problem. In addition, the study characterizes
+how the playstyle personas behave during the debate, which indicates
+whether they actively contribute to producing that data. This persona
+analysis remains descriptive, since the evaluation compares the persona
+debate against a single agent and a debate without personas. That
+comparison clarifies whether the personas contribute additional value
+beyond the debate mechanism itself.
+
+\section{Research Objectives}\label{research-objectives}
+
+This study pursues four objectives. The first objective is to design and
+implement a persona-based multi-agent LLM debate framework for Wordle.
+Within this system, agents with distinct playstyle personas reach
+consensus on each guess while logging every playthrough as difficulty
+data. This step provides the implemented framework evaluated by the
+subsequent objectives. The second objective is to quantify the
+consistency of the framework's outcomes across repeated runs of the same
+puzzles, which directly answers RQ1.
+
+The third objective is to evaluate the agreement between the framework's
+difficulty estimates and human performance baselines across both average
+guess scores and difficulty categories, which answers RQ2. The fourth
+objective is to document how each playstyle persona participates during
+the debate and how frequently its proposals are adopted in the final
+guesses. Together, these four objectives encompass the system
+implementation, its consistency, its human agreement and its persona
+behavior. Both the third and fourth objectives rely on the structured
+logs generated by the framework during each game.
+
+\section{Scope and Limitations}\label{scope-and-limitations}
+
+This research concentrates on Wordle as a single case study. The
+framework evaluates historical Wordle puzzles with publicly available
+human results, ensuring that every playthrough has a corresponding human
+benchmark. Game difficulty is restricted to objective difficulty, which
+is measured from the number of guesses required to solve each puzzle
+\autocite{constant2017}. The framework is assessed as an integrated
+system based on its outcome consistency and its alignment with human
+players. Persona behavior is analyzed descriptively from the debate logs
+rather than tested by removing or swapping personas. The study also
+includes a single agent and a persona-free debate as reference
+conditions so that the persona debate can be benchmarked against simpler
+alternatives.
+
+This study also carries several limitations. It does not claim that
+debate outperforms a single agent. Because the persona analysis is
+descriptive, it documents how personas participate in the debate without
+establishing causal effects on the outcomes. Moreover, the human
+baselines aggregate players as a population rather than as individuals,
+limiting the comparison to the puzzle level. Subjective difficulty
+perceived by players is likewise outside the scope of this work
+\autocite{constant2017}, as no human participants are recruited.
+Finally, the findings are specific to Wordle and the LLM evaluated in
+this study, whereas other games such as Slay the Spire
+\autocite{xiao2025} may exhibit different behavior. The study also
+employs a single prompt set and one debate protocol, leaving alternative
+configurations untested.
+
+\section{Expected Contributions}\label{expected-contributions}
+
+This research is expected to make five contributions. First, it
+introduces an automated playtesting framework in which LLM agents with
+distinct playstyles collaboratively decide how to play a game. Second,
+it evaluates whether such a framework produces consistent results across
+repeated playthroughs of the same game. Third, it quantifies how closely
+the difficulty estimated by the framework tracks the difficulty
+experienced by human players. Fourth, it reveals how the playstyle
+personas participate in the debate, indicating whether they genuinely
+shape the resulting play. Fifth, it benchmarks the framework against a
+single agent and a debate without personas. Together, these
+contributions translate system validation into practical evidence for
+game designers.
+
+For indie game developers, these findings clarify whether an LLM-based
+framework can generate difficulty data that reflects human players,
+potentially reducing their dependence on manual playtesting
+\autocite{prasetya2026,zhao2025}. For researchers, this work extends
+prior studies on LLM-based playtesting \autocite{xiao2025} from a single
+agent to multiple agents representing diverse playstyles
+\autocite{sreedhar2025}. The comparison against the two reference
+conditions also clarifies whether the debate structure or the personas
+alter the outcomes. Such evidence provides a foundation for future
+studies building on either component. The study therefore delivers both
+a working framework and a measured account of its behavior.
+
+\section{Thesis Structure}\label{thesis-structure}
+
+The thesis is structured into three parts. The first part defines the
+problem and the research gap. Chapter 1 introduces the difficulty
+estimation problem and the need for a more cost-effective playtesting
+framework. Chapter 2 reviews automated playtesting, game difficulty and
+multi-agent debate, after which it states the research gap. This part
+concludes with the research questions and objectives that guide the
+study.
+
+The second part details the methodology and empirical results. Chapter 3
+presents the framework architecture, the human baseline, the
+experimental design and the evaluation measures. Chapter 4 reports the
+consistency and agreement findings, the persona behavior and the
+computational cost of each condition. The results are structured by
+research question so that each section addresses a distinct part of the
+problem. The chapter concludes with the additional verification checks.
+
+The third part interprets the findings and draws conclusions. Chapter 5
+analyzes the results, relates them to prior work and outlines the
+threats to validity. Chapter 6 summarizes the main findings,
+contributions, limitations and directions for future research. The
+appendices contain the full prompts, the fixed experimental
+configuration, the complete result tables, the run record and the logged
+run excerpts. These materials enable readers to reproduce the analysis
+from the same artifacts.
+
+\printbibliography[heading=subbibliography,title={References}]
+
+\end{document}
